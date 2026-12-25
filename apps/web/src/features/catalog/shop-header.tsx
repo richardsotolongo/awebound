@@ -1,5 +1,4 @@
 import { ScriptureRef } from "@awebound/brand";
-import { FitName } from "@/components/fit-name";
 import { ALL_COLLECTIONS } from "@/shared";
 import type { CollectionView } from "./catalog-view";
 
@@ -19,8 +18,8 @@ export function ShopHeader({ view }: { view: CollectionView }) {
     );
   }
   return (
-    <header className="release-head shop-head">
-      <FitName as="h1">{release.name}</FitName>
+    <header className="release-head shop-head" data-poster={release.slug === "behold"}>
+      <h1 className="aw-h1">{release.name}</h1>
       <div className="release-sub">
         <p className="release-tagline">{release.tagline}</p>
         <ScriptureRef reference={release.scriptureRef} align="start" />

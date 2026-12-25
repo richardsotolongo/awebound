@@ -1,3 +1,4 @@
+import { QuickShop } from "@/features/product/quick-shop";
 import { ProductCard } from "@awebound/brand";
 import type { ProductSummary } from "@/shared";
 import { SaveHeart } from "@/features/archive/save-heart";
@@ -24,9 +25,20 @@ export function ReleaseCard({
   return (
     <ProductCard
       {...props}
+      className="studio-piece"
+      image={product.media.piece}
+      hoverImage={product.media.detail}
+      gallery={[product.media.piece, ...product.gallery.slice(1)]}
       quote={tile ? undefined : props.quote}
       transitionWhen={nameOnLeave ? "leaving" : "always"}
-      action={<SaveHeart slug={product.slug} name={product.name} />}
+      action={
+        <>
+          {!nameOnLeave && product.availability !== "sold_out" && (
+            <QuickShop key={product.slug} slug={product.slug} name={product.name} />
+          )}
+          <SaveHeart slug={product.slug} name={product.name} />
+        </>
+      }
     />
   );
 }

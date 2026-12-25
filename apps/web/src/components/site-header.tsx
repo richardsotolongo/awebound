@@ -9,6 +9,7 @@ import { usePath } from "@/lib/pathname";
 import { MAIN_NAV } from "@/lib/site";
 import { useSignedIn } from "@/lib/supabase/browser";
 import { getFoundingMarkAction } from "@/server/archive-actions";
+import { SearchIcon } from "./icons";
 import { Sheet } from "./sheet";
 
 const isAccountPage = (pathname: string) =>
@@ -54,6 +55,14 @@ function useFoundingMark(signedIn: boolean): "founding" | "honorary" | null {
 
 export function SiteHeader() {
   const pathname = usePath();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 48);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const count = useBag((s) => bagCount(s.lines));
   const openBag = useBag((s) => s.open);
@@ -67,12 +76,24 @@ export function SiteHeader() {
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setMenuOpen(false);
+    setSearchOpen(false);
   }
 
   return (
-    <div className="site-header">
+    <div className="site-header" data-home={pathname === "/"} data-raised={scrolled}>
       <Header
         links={MAIN_NAV}
+        search={
+          <button
+            type="button"
+            aria-label="Search"
+            className="aw-header-search"
+            aria-haspopup="dialog"
+            onClick={() => setSearchOpen(true)}
+          >
+            <SearchIcon size={21} />
+          </button>
+        }
         current={current}
         account={account}
         accountIcon={
@@ -92,6 +113,30 @@ export function SiteHeader() {
         menuId="site-menu"
         badge={envLabel ?? undefined}
       />
+      <Sheet
+        id="store-search"
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        title="Search the shop"
+      >
+        <form action="/shop" role="search" className="store-search">
+          <label className="field-label" htmlFor="store-query">
+            Search by name, color or Scripture
+          </label>
+          <input
+            id="store-query"
+            name="q"
+            type="search"
+            className="aw-input"
+            placeholder="Try Isaiah 1:18"
+            required
+            maxLength={80}
+          />
+          <button className="aw-btn aw-btn-primary" type="submit">
+            Search
+          </button>
+        </form>
+      </Sheet>
       <Sheet
         id="site-menu"
         side="left"
@@ -116,6 +161,7 @@ export function SiteHeader() {
           {MAIN_NAV.map((l) => (
             <Link
               key={l.href}
+              onClick={() => setMenuOpen(false)}
               href={l.href}
               aria-current={current === l.label ? "page" : undefined}
             >

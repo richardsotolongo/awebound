@@ -25,7 +25,7 @@
   .gallery-stage {
     position: relative;
     overflow: hidden;
-    background: var(--plate, var(--surface));
+    background: var(--limestone);
   }
   /* Each image sits in a frame that clips it, so the hover / press-and-hold zoom stays inside. */
   .gallery-frame {
@@ -42,6 +42,10 @@
     transition: transform var(--duration-fast) ease-out;
     -webkit-touch-callout: none;
     user-select: none;
+  }
+  .gallery-frame:first-child img {
+    object-fit: contain;
+    padding: 3%;
   }
   @media (hover: hover) and (pointer: fine) {
     .gallery-stage {
@@ -157,11 +161,10 @@
   .buy-name {
     margin: 0;
     font-family: var(--font-sans);
-    font-weight: 800;
-    font-size: clamp(32px, 4.4vw, 60px);
+    font-weight: 650;
+    font-size: clamp(32px, 3.7vw, 54px);
     line-height: 1.02;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    letter-spacing: -0.035em;
     text-wrap: balance;
     color: var(--ink);
   }

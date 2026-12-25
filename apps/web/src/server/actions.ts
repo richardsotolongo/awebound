@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+
 import {
   BagValidateRequestSchema,
   CheckoutRequestSchema,
@@ -13,6 +15,7 @@ import {
   type CheckoutResult,
   type ContactRequest,
   type ProductList,
+  type ProductDetail,
   type ProductQueryInput,
   type SubscribeRequest,
   type UpdateProfileRequest,
@@ -21,7 +24,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getServerSupabase } from "@/lib/supabase/server";
 import * as account from "./account";
 import * as bag from "./bag";
-import { searchProducts } from "./catalog";
+import { getProduct, searchProducts } from "./catalog";
 import { parse, run, UserError, type Result } from "./errors";
 import { limit } from "./limit";
 import { submitContactMessage, subscribeToDropNotes } from "./messages";
@@ -91,4 +94,13 @@ export async function deleteAccount(): Promise<Result<null>> {
     await supabase.auth.signOut({ scope: "local" });
     return null;
   });
+}
+
+export async function loadQuickShop(slug: string): Promise<Result<ProductDetail | null>> {
+  const validSlug = z
+    .string()
+    .min(1)
+    .max(160)
+    .regex(/^[a-z0-9-]+$/);
+  return run(async () => (await getProduct(parse(validSlug, slug))) ?? null);
 }

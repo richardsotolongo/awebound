@@ -1,3 +1,4 @@
+import { editorialImage } from "./editorial";
 import { ScriptureQuote } from "@awebound/brand";
 import Link from "next/link";
 import { ViewTransition } from "react";
@@ -38,6 +39,7 @@ export function ProductView({
   const next = at >= 0 && at < pieces.length - 1 ? pieces[at + 1] : undefined;
   const others = pieces.filter((p) => p.slug !== product.slug);
   const { scripture, story } = product;
+  const portrait = editorialImage(product);
   // What buying the piece opens in My Archive, shown wherever accounts are open.
   const note = offer.accounts ? productNote(product.name) : null;
 
@@ -46,7 +48,19 @@ export function ProductView({
       <div className="pdp-page">
         <div className="pdp">
           <ProductGallery
-            images={product.images}
+            images={[
+              { ...product.image, url: product.media.piece },
+              ...(portrait
+                ? [
+                    {
+                      url: portrait,
+                      alt: product.name + " on a model, styling mockup",
+                      view: "back" as const,
+                    },
+                  ]
+                : []),
+              ...product.images.filter((img) => img.url !== product.media.piece),
+            ]}
             name={product.name}
             slug={product.slug}
             plate={plateCss(product.plate)}
