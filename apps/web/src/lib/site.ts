@@ -66,7 +66,8 @@ export function pageMeta({
 
 export const MAIN_NAV: NavLink[] = [
   { label: "Shop", href: "/shop" },
-  { label: "About", href: "/about" },
+  { label: "Behind the print", href: "/#inside" },
+  { label: "Our story", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 

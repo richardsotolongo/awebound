@@ -585,22 +585,61 @@
     }
   }
 
-  /* The signed-in header link, My Archive, filled in oxblood (the owner's trial on stage, October
-     2026). "Sign in" stays a plain link. */
-  .site-header .aw-header-account[href="/account"] {
-    padding: 0 var(--space-4);
-    background: var(--primary);
-    color: var(--on-primary);
-    border-radius: var(--radius-sm);
+  .studio-piece .aw-card-media,
+  .gallery-thumbs li:first-child button {
+    background: var(--limestone);
   }
-  .site-header .aw-header-account[href="/account"]:hover,
-  .site-header .aw-header-account[href="/account"][aria-current="page"] {
-    background: var(--primary-hover);
-    color: var(--on-primary);
+  .studio-piece .aw-card-action {
+    align-items: flex-start;
   }
-  @media (max-width: 899px) {
-    .site-header .aw-header-account[href="/account"] {
+  .studio-piece .aw-card-action .save-heart-card {
+    color: var(--brand-coal);
+    background: var(--limestone);
+  }
+  .studio-piece .aw-card-action .save-heart-card:hover {
+    color: var(--brand-oxblood);
+    background: var(--ivory);
+  }
+  .studio-piece .aw-card-frame:first-child img {
+    object-fit: contain;
+    padding: 5%;
+  }
+  .studio-piece .aw-card-name {
+    text-transform: none;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    font-size: clamp(16px, 1.22vw, 21px);
+    line-height: 1.3;
+  }
+  .studio-piece .aw-card-meta {
+    gap: 5px;
+  }
+  .studio-piece .aw-card-meta .aw-verse {
+    margin-top: 10px;
+  }
+  .studio-piece .aw-card-facts {
+    font-size: 14px;
+  }
+  .studio-piece .aw-card-price {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  @media (max-width: 600px) {
+    .studio-piece .aw-card-action {
       padding: 0;
+    }
+    .studio-piece .aw-card-meta {
+      padding-top: 10px;
+    }
+    .studio-piece .aw-card-action .save-heart-card {
+      background: none;
+    }
+    .studio-piece .aw-card-name {
+      font-size: 15px;
+    }
+    .studio-piece .aw-card-facts,
+    .studio-piece .aw-card-price {
+      font-size: 13px;
     }
   }
 }

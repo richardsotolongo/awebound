@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { cx } from "../cx";
 import { BrandLink } from "../link";
-import { Wordmark } from "./marks";
+import { ThornCross } from "./marks";
 
 export interface NavLink {
   label: string;
@@ -12,6 +12,7 @@ export interface NavLink {
 
 export interface HeaderProps {
   links?: NavLink[];
+  search?: ReactNode;
   /** Label of the active link. */
   current?: string;
   /** Sign-in or account link, shown beside the bag. Omit when accounts are off. */
@@ -41,8 +42,8 @@ const DEFAULT_LINKS: NavLink[] = [
 ];
 
 const icon = {
-  width: 18,
-  height: 18,
+  width: 22,
+  height: 22,
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
@@ -70,6 +71,7 @@ const BagIcon = () => (
  */
 export function Header({
   links = DEFAULT_LINKS,
+  search,
   current,
   account,
   accountIcon,
@@ -87,7 +89,7 @@ export function Header({
     <>
       <BagIcon />
       <span className="aw-header-bag-label">Bag</span>
-      <span className="aw-header-count">{bagCount}</span>
+      <span className="aw-header-count">({bagCount})</span>
     </>
   );
   return (
@@ -110,7 +112,7 @@ export function Header({
           className="aw-header-logo"
           aria-label={badge ? `Awebound home (${badge})` : "Awebound home"}
         >
-          <Wordmark height={56} title="" />
+          <ThornCross size="small" height={42} title="" />
           {badge ? <span className="aw-header-env">{badge}</span> : null}
         </BrandLink>
         <nav className="aw-header-nav" aria-label="Main">
@@ -125,6 +127,7 @@ export function Header({
           ))}
         </nav>
         <div className="aw-header-actions">
+          {search}
           {account ? (
             <BrandLink
               href={account.href}

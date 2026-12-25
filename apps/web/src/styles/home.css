@@ -1,358 +1,200 @@
-/* Home page: the tagline on the pieces' plates (taking turns), the piece on the plate up close,
-   the founder's note, the release as a wall, My Archive, and the optional sign-up. Nothing
-   animates on load or on scroll; the opening plate's timed change is the one exception
-   (docs/BRAND.md, Motion). */
 @layer components {
-  /* 1. The opening plate: lettering and two actions, the garment cut out beside them. */
-  .campaign {
-    overflow: hidden;
+  .lineup {
+    background: var(--porcelain);
+    color: var(--ink);
+    padding: clamp(38px, 4.2vw, 80px) 0 clamp(40px, 5.6vw, 100px);
   }
-  .campaign-in {
-    box-sizing: border-box;
-    max-width: var(--container-max);
-    min-height: min(calc(100svh - var(--header-height)), 820px);
-    margin-inline: auto;
-    padding: var(--space-12) var(--gutter);
-    display: grid;
-    grid-template-columns: minmax(0, 6.4fr) minmax(0, 5.6fr);
-    gap: var(--space-8);
-    align-items: center;
+  .lineup .aw-container {
+    max-width: 1660px;
   }
-  /* The lettering is sized from this column, so its longest line always fits it. */
-  .campaign-text {
-    container-type: inline-size;
-    display: grid;
-    gap: var(--space-8);
-    justify-items: start;
-  }
-  .campaign-title {
-    /* The widest line, “Bound in awe.”, sets 5.25em wide. */
-    font-size: min(18.6cqi, 150px);
-  }
-  .campaign-title span {
-    display: block;
-  }
-  .campaign-actions {
+  .lineup-head {
     display: flex;
+    align-items: center;
+    gap: clamp(22px, 3vw, 60px);
+    margin-bottom: clamp(22px, 2vw, 38px);
+  }
+  .lineup-head h2,
+  .lead h2 {
+    font-size: clamp(40px, 4vw, 72px);
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .lineup-head .inline-shop {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .lineup-cuts {
+    display: flex;
+    gap: clamp(16px, 2vw, 34px);
     flex-wrap: wrap;
-    gap: var(--space-3);
   }
-  .campaign-garment {
+  .lineup-cuts button {
     display: block;
-    justify-self: center;
-    height: min(calc(100svh - var(--header-height) - var(--space-24)), 724px);
-    max-width: 100%;
-    aspect-ratio: 4 / 5;
+    position: relative;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-weight: 550;
+    min-height: var(--tap-min);
   }
-  .campaign-garment img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+  .lineup-cuts button:is([aria-pressed="true"], :hover) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 7px;
   }
-  /* No piece to show (an empty or unreachable catalog): the words alone, without the tall band. */
-  .campaign-in:not(:has(.campaign-garment)) {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
+  .lineup-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 1.4vw, 28px);
+  }
+  .lineup-grid .aw-card-meta {
     padding-bottom: 0;
   }
-  .campaign-in:not(:has(.campaign-garment)) .campaign-text {
-    max-width: 760px;
-  }
-  /* A piece with no plate: its listing image in a frame, on coal. */
-  .campaign-framed {
-    background: var(--surface);
-  }
-  .campaign-framed img {
-    object-fit: cover;
-  }
-  /* Pieces taking turns (HeroRotator): the next plate fades in whole over the last, which then
-     goes. The garment fades out first and the next one fades in after it, so two garments never
-     show at once; both finish within the plate's 600ms. */
-  .campaign-rotating .campaign-layer {
-    opacity: 0;
-    transition: opacity 0s linear 600ms;
-    z-index: -2;
-  }
-  .campaign-rotating .campaign-layer[data-on="true"] {
-    opacity: 1;
-    transition: opacity 600ms var(--ease-reverent);
-    z-index: -1;
-  }
-  .campaign-rotating .campaign-garment img {
-    opacity: 0;
-    transition: opacity 200ms ease-in;
-  }
-  .campaign-rotating .campaign-garment img[data-on="true"] {
-    opacity: 1;
-    transition: opacity 350ms var(--ease-reverent) 200ms;
-  }
-  .campaign-rotating .campaign-garment {
-    position: relative;
-  }
-  .campaign-rotating .campaign-garment img {
-    position: absolute;
-    inset: 0;
-  }
-  .campaign-rotating .campaign-garment img[data-on="true"] {
-    z-index: 1;
-  }
-  /* A sideways swipe on a touch screen moves to the next piece; the plate leaves vertical
-     scrolling to the browser, and the garment follows the finger a little while it moves. */
-  .campaign-rotating {
-    touch-action: pan-y;
-  }
-  .campaign-rotating .campaign-garment img[data-on="true"] {
-    translate: var(--drag, 0px) 0;
-  }
-  .campaign-rotating:not([data-dragging]) .campaign-garment img[data-on="true"] {
-    transition:
-      opacity 350ms var(--ease-reverent) 200ms,
-      translate 260ms var(--ease-reverent);
-  }
-  .campaign-rotating,
-  .campaign-rotating .aw-btn {
-    transition-property: color, background-color, border-color;
-    transition-duration: 600ms;
-  }
-  .campaign-controls {
-    display: flex;
-    gap: var(--space-2);
-  }
-  .campaign-control {
-    display: inline-grid;
-    place-items: center;
-    width: var(--tap-min);
-    height: var(--tap-min);
-    padding: 0;
-    background: var(--plate-ink-on);
-    color: var(--plate-ink);
-    border: 1px solid var(--plate-ink);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-  }
-  .campaign-control:hover {
-    background: color-mix(in srgb, var(--plate-ink-on) 86%, var(--plate-ink));
-  }
-  /* Reduced motion: every change is instant (the [data-on] rules are named too, as they are
-     more specific). */
-  @media (prefers-reduced-motion: reduce) {
-    .campaign-rotating,
-    .campaign-rotating .aw-btn,
-    .campaign-rotating .campaign-layer,
-    .campaign-rotating .campaign-layer[data-on="true"],
-    .campaign-rotating .campaign-garment img,
-    .campaign-rotating .campaign-garment img[data-on="true"],
-    .campaign-rotating:not([data-dragging]) .campaign-garment img[data-on="true"] {
-      transition: none;
-    }
-  }
-  /* One column: the words and actions first, so they are on the first screen; the garment
-     follows and may run off the bottom of a short phone. */
-  @media (max-width: 899px) {
-    .campaign-in {
-      grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
-      padding-block: var(--space-6) var(--space-4);
-      gap: var(--space-4);
-    }
-    .campaign-text {
-      gap: var(--space-4);
-    }
-    .campaign-garment {
-      height: auto;
-      width: min(100%, 520px);
-    }
-  }
-  @media (max-width: 599px) {
-    .campaign-actions {
+  @media (max-width: 980px) {
+    .lineup-head {
       display: grid;
-      width: 100%;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .lineup-cuts {
+      grid-row: 2;
+      grid-column: 1/-1;
+      gap: 0 24px;
+    }
+    .lineup-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 26px;
     }
   }
-
-  /* 2. On coal under the plate: what Awebound makes, then the lead piece up close. */
+  @media (max-width: 600px) {
+    .lineup {
+      padding-top: 28px;
+    }
+    .lineup-head h2 {
+      font-size: clamp(29px, 8vw, 40px);
+    }
+    .lineup-head .inline-shop,
+    .lineup-cuts button {
+      font-size: 13px;
+    }
+    .lineup-head {
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .lineup-cuts {
+      gap: 0 16px;
+    }
+    .lineup-head .inline-shop {
+      gap: 5px;
+    }
+    .lineup-grid .aw-card-facts {
+      flex-wrap: wrap;
+      gap: 0 6px;
+    }
+  }
+  /* The front is the actual print. Turn it over for the silhouette and scale. */
   .lead {
-    padding-block: var(--space-16);
+    padding-block: clamp(52px, 6vw, 120px);
+    background: var(--surface);
+    touch-action: pan-y pinch-zoom;
   }
   .lead-in {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
-    gap: var(--space-12);
-    align-items: start;
-  }
-  .lead-about {
-    display: grid;
-    gap: var(--space-4);
-  }
-  .lead-lede {
-    margin: 0;
-    max-width: 34ch;
-    font-size: clamp(19px, 1.6vw, 23px);
-    line-height: 1.5;
-    color: var(--ink);
-    text-wrap: pretty;
-  }
-  .lead-detail {
-    margin: 0;
-    display: grid;
-    gap: var(--space-2);
-  }
-  .lead-detail img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-  .lead-detail figcaption {
-    font-size: 14px;
-    line-height: 21px;
-    color: var(--ink-muted);
-  }
-  .lead-facts {
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-  }
-  /* The name is a link with a full-height tap area. */
-  .lead-facts .aw-product-name a {
-    display: inline-block;
-    margin-block: -9px;
-    padding-block: 9px;
-    color: inherit;
-    text-decoration: none;
-  }
-  .lead-facts .aw-product-name a:hover {
-    color: var(--accent-text);
-  }
-  .lead-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-3);
-    margin: 0;
-    font-size: 15px;
-    line-height: 22px;
-    color: var(--ink-muted);
-  }
-  .lead-price {
-    font-weight: 700;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .lead-piece-status {
-    margin: 0;
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 21px;
-    color: var(--ink);
-  }
-  .lead-facts .aw-verse {
-    margin-top: var(--space-3);
-  }
-  /* Two columns: the words across the top, the close-up beside the piece's name beneath. */
-  @media (max-width: 1099px) {
-    .lead-in {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
-      gap: var(--space-8);
-    }
-    .lead-about {
-      grid-column: 1 / -1;
-    }
-    .lead-lede {
-      max-width: 44ch;
-    }
-  }
-  /* Phones: the words, the piece's name and Scripture, then the close-up across the width. */
-  @media (max-width: 599px) {
-    .lead {
-      padding-block: var(--space-12);
-    }
-    .lead-in {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .lead-facts {
-      order: 1;
-    }
-    .lead-detail {
-      order: 2;
-    }
-  }
-
-  /* 3. The founder's note, on bone paper. */
-  .founder {
-    padding-block: var(--space-24);
-    background: var(--surface-page);
-    color: var(--ink);
-  }
-  .founder-in {
-    display: grid;
-    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
-    gap: var(--space-16);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     align-items: center;
+    gap: 7vw;
+    max-width: 1280px;
   }
-  .founder-portrait {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-  .founder-words {
+  .lead-words {
     display: grid;
-    gap: var(--space-4);
-    justify-items: start;
-    max-width: 60ch;
+    gap: 24px;
+    max-width: 50ch;
   }
-  .founder-words .aw-body {
-    margin-bottom: var(--space-2);
+  .lead-words > p {
+    color: var(--ink-muted);
+    max-width: 42ch;
   }
-  @media (max-width: 899px) {
-    .founder {
-      padding-block: var(--space-16);
+  .lead-words .inline-shop {
+    margin-top: 18px;
+    font-size: 16px;
+  }
+  .lead-words .aw-verse {
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .print-nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .print-card {
+    margin-bottom: 44px;
+    display: block;
+    position: relative;
+    perspective: 1300px;
+    width: 100%;
+    aspect-ratio: 4/5;
+  }
+  .print-sides {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.8s var(--ease-reverent);
+  }
+  .print-card[aria-pressed="true"] .print-sides {
+    transform: rotateY(180deg);
+  }
+  .print-sides img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+  }
+  .print-sides img:last-child {
+    transform: rotateY(180deg);
+    background: var(--limestone);
+    object-fit: contain;
+  }
+  .print-toggle {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 13px;
+    background: var(--surface-page);
+    color: var(--ivory);
+  }
+  @media (max-width: 700px) {
+    .lead-in {
+      grid-template-columns: 1fr;
+      gap: 30px;
     }
-    .founder-in {
-      grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
-      gap: var(--space-8);
+    .lead-words {
+      gap: 16px;
+    }
+    .print-card {
+      justify-self: center;
+      max-width: 330px;
+    }
+    .lead-words .aw-verse {
+      padding-top: 18px;
     }
   }
-  /* Phones: the portrait beside the heading, then the note across the full width. */
-  @media (max-width: 599px) {
-    .founder-in {
-      grid-template-columns: 128px minmax(0, 1fr);
-      gap: var(--space-4);
-      align-items: end;
-    }
-    .founder-words {
-      display: contents;
-    }
-    .founder-words > :not(h2) {
-      grid-column: 1 / -1;
-    }
-    .founder-words > .aw-btn {
-      justify-self: start;
+  @media (prefers-reduced-motion: reduce) {
+    .print-sides,
+    .inline-shop svg,
+    .campaign-cta svg {
+      transition: none;
+      transform: none;
     }
   }
-
-  /* 4. The latest release: its name across the width, then the wall of its pieces. */
-  .lineup {
-    padding-top: var(--space-24);
-  }
-  .lineup .release-head {
-    margin-bottom: var(--space-12);
-  }
-  @media (max-width: 899px) {
-    .lineup {
-      padding-top: var(--space-16);
-    }
-    .lineup .release-head {
-      margin-bottom: var(--space-8);
-    }
-  }
-
-  /* 5. My Archive: the words and their link beside a preview of one design's card. The garment
+  /* My Archive: the words and their link beside a preview of one design's card. The garment
      sits on its plate as an image only; every word of the card is on raised coal. */
   .archive-intro {
     padding-block: var(--space-24);

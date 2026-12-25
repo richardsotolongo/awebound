@@ -36,7 +36,7 @@ export default async function PreviewPage({ params }: { params: Params }) {
       <p className="aw-container admin-preview-note">
         A preview of {product.name} as a customer would see it. Only owners can open this page.
       </p>
-      <Campaign release={null} piece={product} slides={[]} start={0} />
+      <Campaign release={product.collection} slides={[{ product, photo: null }]} />
       <section className="aw-container" aria-label="The shop card">
         <ul className="product-grid">
           <li>

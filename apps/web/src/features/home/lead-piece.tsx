@@ -2,78 +2,69 @@
 
 import { ScriptureQuote } from "@awebound/brand";
 import Link from "next/link";
-import { useRef, type FocusEvent } from "react";
-import { useHeroPiece } from "./hero-piece";
-import type { LeadSlide } from "./lead-slide";
-import { pieceHref } from "@/shared";
+import { useCallback, useRef, useState } from "react";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
+import { useSwipe } from "@/lib/use-swipe";
+import { pieceHref, type ProductSummary } from "@/shared";
 
-/**
- * Under the opening plate, on coal: what Awebound makes, then the piece on the plate up close:
- * its print, name, price and Scripture. It follows the plate as the pieces take turns (`leads`
- * has one entry per slide, in order), and a pointer or focus resting here holds the plate still,
- * so the name never changes under the hand.
- */
-export function LeadPiece({ leads, start }: { leads: (LeadSlide | null)[]; start: number }) {
-  const shared = useHeroPiece();
-  const piece = leads[shared?.index ?? start] ?? null;
-  const rest = useRef({ pointer: false, focus: false });
-  const hold = (change: Partial<typeof rest.current>) => {
-    rest.current = { ...rest.current, ...change };
-    shared?.setHeld(rest.current.pointer || rest.current.focus);
-  };
-
+/** Each plate turns like a printed card. Its reverse shows the whole garment. */
+export function LeadPiece({ pieces }: { pieces: ProductSummary[] }) {
+  const [index, setIndex] = useState(0);
+  const [back, setBack] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const step = useCallback(
+    (dir: number) => {
+      setIndex((i) => (i + dir + pieces.length) % pieces.length);
+      setBack(false);
+    },
+    [pieces.length],
+  );
+  useSwipe(ref, step);
+  const piece = pieces[index]!;
   return (
-    <section
-      className="lead"
-      onPointerEnter={() => hold({ pointer: true })}
-      onPointerLeave={() => hold({ pointer: false })}
-      onFocus={() => hold({ focus: true })}
-      onBlur={(e: FocusEvent<HTMLElement>) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold({ focus: false });
-      }}
-    >
+    <section id="inside" className="lead" ref={ref} aria-labelledby="lead-title">
       <div className="aw-container lead-in">
-        <div className="lead-about">
-          <p className="lead-lede">
-            Awebound makes clothing rooted in Scripture and reverence for Jesus Christ. Every piece
-            tells part of His story in bold art and lettering, from the storm He calmed to the tomb
-            He left empty.
-          </p>
-        </div>
+        <button
+          type="button"
+          className="print-card"
+          key={piece.slug}
+          aria-label={back ? "Show artwork" : "Show whole garment"}
+          aria-pressed={back}
+          onClick={() => setBack(!back)}
+        >
+          <span className="print-sides">
+            {/* eslint-disable-next-line @next/next/no-img-element -- catalog close-up */}
+            <img src={piece.media.detail} alt={`Detail of ${piece.name}`} loading="lazy" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- catalog cutout */}
+            <img src={piece.media.piece} alt={piece.image.alt} loading="lazy" />
+          </span>
+          <span className="print-toggle">{back ? "Flip to artwork" : "Flip to garment"}</span>
+        </button>
+        <div className="lead-words">
+          <h2 id="lead-title" className="aw-h2">
+            Behind the print
+          </h2>
 
-        {piece ? (
-          <>
-            <figure className="lead-detail">
-              {/* eslint-disable-next-line @next/next/no-img-element -- made by assets/mockups/compose.py, or imported with the piece */}
-              <img
-                src={piece.detail}
-                alt={`Close-up of the ${piece.name} artwork`}
-                width={640}
-                height={800}
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>{piece.art}</figcaption>
-            </figure>
-            <div className="lead-facts">
-              <h2 className="aw-product-name">
-                <Link href={pieceHref(piece.slug)}>{piece.name}</Link>
-              </h2>
-              <p className="lead-row">
-                <span>{piece.cut}</span>
-                <span className="lead-price">{piece.price}</span>
-              </p>
-              {piece.status ? <p className="lead-piece-status">{piece.status}</p> : null}
-              <ScriptureQuote
-                text={piece.scripture.text}
-                reference={piece.scripture.reference}
-                translation={piece.scripture.translation}
-                excerpt={piece.scripture.excerpt}
-                size="md"
-              />
+          <div aria-live="polite">
+            <ScriptureQuote {...piece.scripture} size="lg" />
+            <Link href={pieceHref(piece.slug)} className="inline-shop">
+              {piece.name} <ArrowRightIcon size={19} />
+            </Link>
+          </div>
+          {pieces.length > 1 && (
+            <div className="print-nav">
+              <button type="button" aria-label="Previous print" onClick={() => step(-1)}>
+                <ArrowLeftIcon size={18} />
+              </button>
+              <span>
+                {index + 1} / {pieces.length}
+              </span>
+              <button type="button" aria-label="Next print" onClick={() => step(1)}>
+                <ArrowRightIcon size={18} />
+              </button>
             </div>
-          </>
-        ) : null}
+          )}
+        </div>
       </div>
     </section>
   );

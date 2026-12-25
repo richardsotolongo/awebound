@@ -30,6 +30,8 @@ Open work, grouped by who has to act. Delete an item when it's done.
 
 ## Content
 
+- [ ] Review the three Behold campaign composites against physical samples for color, fit and print scale before publishing. Review the skyline and each model crop on desktop and mobile.
+
 - [ ] **Photos of the clothes being worn.** The site has none: the portrait (`apps/web/public/about/richard-*.webp`) is captioned with Richard's name only and isn't a product photo. When samples arrive, photograph them worn (Richard and people he knows, with their consent; daylight; whole garment, back print and close-ups of the print), then replace the portrait and, if wanted, the home page's opening image.
 - [ ] **Product photography** of real samples, uploaded to each Fourthwall product. When a product's images change in Fourthwall, run `fourthwall.py --sync <piece>` (public products; for hidden ones, edit its list in `assets/mockups/fourthwall.json` by hand), then `fourthwall.py <piece>` and `compose.py <piece>`. The site follows Fourthwall's order, the first as the listing image.
 - [ ] **Wallpaper masters**: the two wallpapers in `assets/wallpapers/` (`brand-phone.jpg`, `brand-desktop.jpg`) are JPEG previews (472 × 1024 and 1024 × 640), assigned to no design. PNG masters at full resolution go on the My Archive Assets page or through `archive:intake` (`docs/ARCHIVE.md`).

@@ -22,9 +22,12 @@ import { SizeGuide } from "./size-guide";
 export function ProductPurchase({
   product,
   children,
+  onAdded,
 }: {
   product: ProductDetail;
   children?: ReactNode;
+  /** Close quick shop before opening the bag. */
+  onAdded?: () => void;
 }) {
   const add = useBag((s) => s.add);
   const openBag = useBag((s) => s.open);
@@ -97,6 +100,7 @@ export function ProductPurchase({
       available: true,
       preview: product.preview,
     });
+    onAdded?.();
     openBag();
     track("product_added_to_bag", {
       product_slug: product.slug,
@@ -177,7 +181,7 @@ export function ProductPurchase({
 
       <DeliverySummary process={product.story.process} onSizeGuide={() => setGuideOpen(true)} />
 
-      {allSoldOut ? null : (
+      {allSoldOut || onAdded ? null : (
         <div className="buy-bar" data-on={past && !atOthers} inert={!(past && !atOthers)}>
           <p className="buy-bar-words">
             <span className="buy-bar-name">{product.name}</span>
@@ -190,7 +194,7 @@ export function ProductPurchase({
       )}
 
       <Sheet
-        id="size-guide"
+        id={onAdded ? "quick-size-guide" : "size-guide"}
         size={product.sizeGuide?.image ? "wide" : undefined}
         open={guideOpen}
         onClose={() => setGuideOpen(false)}
